@@ -85,12 +85,11 @@ class TextExecutorTests(unittest.IsolatedAsyncioTestCase):
         )
         ctx = _make_context(api_client)
 
-        with patch("shared.runtime.executors.text.text_executor.asyncio.sleep", new=AsyncMock()):
-            with patch(
-                "shared.runtime.executors.text.text_executor.requests.get",
-                return_value=fake_resp,
-            ) as mock_get:
-                result = await executor.execute(task, ctx)
+        with patch(
+            "shared.runtime.executors.text.text_executor.requests.get",
+            return_value=fake_resp,
+        ) as mock_get:
+            result = await executor.execute(task, ctx)
 
         mock_get.assert_called_once_with("https://example.com/1", timeout=(10, 20))
         self.assertEqual(len(translate_service.calls), 1)
@@ -129,16 +128,15 @@ class TextExecutorTests(unittest.IsolatedAsyncioTestCase):
         )
         ctx = _make_context(api_client, chapter_id="chap-2", chapter_number=2)
 
-        with patch("shared.runtime.executors.text.text_executor.asyncio.sleep", new=AsyncMock()):
+        with patch(
+            "shared.runtime.executors.text.text_executor.EngineFactory.create",
+            return_value=MagicMock(),
+        ) as mock_engine_create:
             with patch(
-                "shared.runtime.executors.text.text_executor.EngineFactory.create",
-                return_value=MagicMock(),
-            ) as mock_engine_create:
-                with patch(
-                    "shared.runtime.executors.text.text_executor.ChapterResolver",
-                    return_value=fake_resolver,
-                ):
-                    result = await executor.execute(task, ctx)
+                "shared.runtime.executors.text.text_executor.ChapterResolver",
+                return_value=fake_resolver,
+            ):
+                result = await executor.execute(task, ctx)
 
         mock_engine_create.assert_called_once_with("http")
         fake_resolver.get_chapter.assert_awaited_once_with(
@@ -188,13 +186,12 @@ class TextExecutorTests(unittest.IsolatedAsyncioTestCase):
         api_client = FakeApiClient()
         executor = TextExecutor(translate_service=FakeTranslateService(""))
 
-        with patch("shared.runtime.executors.text.text_executor.asyncio.sleep", new=AsyncMock()):
-            with patch("shared.runtime.executors.text.text_executor.requests.get", return_value=fake_resp):
-                with self.assertRaises(ValueError):
-                    await executor.execute(
-                        _make_task({"source_url": "https://example.com/1"}),
-                        _make_context(api_client),
-                    )
+        with patch("shared.runtime.executors.text.text_executor.requests.get", return_value=fake_resp):
+            with self.assertRaises(ValueError):
+                await executor.execute(
+                    _make_task({"source_url": "https://example.com/1"}),
+                    _make_context(api_client),
+                )
 
         self.assertEqual(api_client.updates, [])
 

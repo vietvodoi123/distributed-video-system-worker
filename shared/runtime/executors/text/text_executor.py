@@ -1,5 +1,4 @@
 import asyncio
-import random
 import re
 import requests
 
@@ -102,9 +101,6 @@ class TextExecutor(BaseTaskExecutor):
         css_next = crawler_config.get("css_next")
         engine_name = payload.get("engine") or payload.get("render_engine") or "http"
         parser_type = (payload.get("parser_type") or "").lower()
-
-        # Giả lập hành vi người dùng
-        await asyncio.sleep(random.uniform(1.5, 4.0))
 
         use_json_http = parser_type == "json" or (
             engine_name == "http" and not parser_type and not css_content
