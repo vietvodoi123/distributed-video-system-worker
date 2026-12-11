@@ -311,12 +311,30 @@ async function renderWorker(tasks, indexedSegments) {
     });
 
     // ======================================
-    // WAIT FOR FONTS
+    // WAIT FOR FONTS & IMAGES
     // ======================================
 
     await page.evaluate(async () => {
       if (document.fonts) {
         await document.fonts.ready;
+      }
+
+      const imgs = Array.from(document.images || []);
+      const pending = imgs
+        .filter((img) => !img.complete)
+        .map(
+          (img) =>
+            new Promise((resolve) => {
+              img.addEventListener("load", resolve, { once: true });
+              img.addEventListener("error", resolve, { once: true });
+            }),
+        );
+
+      if (pending.length) {
+        await Promise.race([
+          Promise.all(pending),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]);
       }
     });
 
@@ -508,21 +526,23 @@ async function renderWorker(tasks, indexedSegments) {
             );
           }
 
-          // Remove previous highlight.
+          // Nếu template mới cung cấp window.highlightSegment (ví dụ threads_tien_hiep),
+          // gọi trực tiếp để cuộn nội bộ #scrolling.scrollTop và cập nhật tiến độ dòng.
+          if (typeof window.highlightSegment === "function") {
+            window.highlightSegment(index);
+            return;
+          }
 
+          // Fallback cho template cũ (reddit_story)
           if (window.currentHighlight) {
             window.currentHighlight.classList.remove(
               "highlight",
             );
           }
 
-          // Add current highlight.
-
           el.classList.add("highlight");
 
           window.currentHighlight = el;
-
-          // Scroll.
 
           el.scrollIntoView({
             behavior: "instant",

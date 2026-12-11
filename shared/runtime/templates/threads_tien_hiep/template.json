@@ -1,0 +1,49 @@
+{
+  "id": "threads_tien_hiep",
+  "name": "Threads Giấy Ấm — Tiên Hiệp",
+  "version": "1.0.0",
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "html_file": "template.html",
+  "assets_embedded": true,
+  "overlays": {
+    "mc_video": {
+      "x": 984,
+      "y": 72,
+      "width": 264,
+      "height": -1,
+      "slot_height": 396
+    },
+    "text_scroll": {
+      "enabled": false,
+      "replaced_by_placeholder": "bottom_notice",
+      "x": 24,
+      "y": 646,
+      "width": 1232,
+      "height": 50
+    }
+  },
+  "placeholders": {
+    "required": [
+      "title",
+      "number_eps",
+      "type",
+      "background_url",
+      "channel_name",
+      "channel_subs",
+      "channel_avatar_url",
+      "mc_name",
+      "LINES"
+    ],
+    "new_fields": [
+      "chapter_number",
+      "chapter_title",
+      "bottom_notice"
+    ],
+    "unused_from_legacy": [
+      "channel_id"
+    ]
+  }
+}

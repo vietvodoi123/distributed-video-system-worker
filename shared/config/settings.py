@@ -74,6 +74,7 @@ class ttsSetting(BaseModel):
 
 
 class VideoRenderSetting(BaseModel):
+    template_name: str = "threads_tien_hiep"
     num_workers: int = 2
     frame_jpeg_quality: int = 70
     acceleration: str = "auto"
